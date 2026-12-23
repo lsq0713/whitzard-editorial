@@ -47,20 +47,12 @@
 | `signature(fields)` | 右对齐 `12px` 行高 `2.2` `META`；`None` 渲染红色 `【待填】` |
 | `footer(name, slogan, cta_lines)` | 黑色分隔线 + 队名 `14px bold` + 口号 `13px` + 关注引导 `12px` 居中 |
 
-## 四、秀米兼容：默认 table-cell 组件
+## 四、微信公众号直粘（默认 flex）与秀米兼容（`*_cell` 备选）
 
-公众号后台若经秀米二次编辑，`display: flex` / `grid`、`position`、`class` 常被过滤或错位。**现行 `baize_kit.py` 所有布局组件已默认采用内联样式 + `<table><tr><td>` 布局**（无 flex/grid），`*_cell()` 与标准函数完全一致，作为别名保留：
-
-| 标准组件 | 等价别名 | 关键兼容实现 |
-|---|---|---|
-| `chip()` | `chip_cell()` | 编号列 `table-layout:auto` + `width:1%;white-space:nowrap`；黑点居中 `<td>` + `&nbsp;`（无负边距） |
-| `lead_header()` | `lead_header_cell()` | 标题列 `width:1%;white-space:nowrap`；细线用 `<td>` 内嵌 `1px` `<section>&nbsp;</section>` |
-| `num_item()` | `num_item_cell()` | 必须用 `table-layout:auto` + 编号列 `width:1%;white-space:nowrap;padding-right:10px` + 正文列 `width:99%`（禁用 `table-layout:fixed`，防公众号编辑器 50%/50% 对半拆列）；数字块重置 `letter-spacing:0px;text-indent:0px` |
-| `divider()` | `divider_cell()` | 左右各 `46%` 细线用内嵌 `1px` `<section>&nbsp;</section>`，避免 `<td>` 被文字撑成粗色块 |
-| `footer()` | `footer_cell()` | 与 `assets/footer-snippet.html` 一致 |
-| `disclaimer()` | `disclaimer_cell()` | 与 `assets/disclaimer-snippet.html` 一致 |
-
-调用 `standard_tail()` 默认即输出兼容版文末模块（保留 `compat` 参数以兼容旧脚本）。表格图渲染仍用 `render_table.py`（PNG 不受秀米影响）。`check_article.py` 会扫描正文里的 `display:flex` / `display:grid` 以及 `<td>` 直接写 `height:1px` + `background-color` 的反模式。
+实测表明，**直接粘贴进微信公众号图文编辑器（`mp.weixin.qq.com`）时，`<section style="display: flex; ...">` 是最稳定的方案**（与白泽 2026 微信原文 DOM 一致），而 `<table><tr><td>` 在微信后台会被剥离 `<td>` 宽度、导致短标题 `chip` 编号块被拉宽、黑点间距失控。因此：
+- **默认直粘公众号后台**：使用 `chip()`、`lead_header()`、`num_item()`、`divider()`、`disclaimer()`、`footer()` 与 `standard_tail(compat=False)`（全部采用 WeChat 原生 `display: flex`，零 `<table>`）；
+- **经秀米粘贴二次编辑（备选）**：仅当稿件需粘贴进秀米再编辑时，才改用 `*_cell()` 与 `standard_tail(compat=True)`（纯 inline style + `table-layout: auto`），并用 `check_article.py --xiumi` 体检。
+- **多图左右滑动**：`swipe_gallery(paths, caption, card_pct=78)` 采用 `overflow-x: auto` + 百分比宽轨道 + `inline-block` 卡片，公众号与秀米均原生支持。
 
 ## 五、表格图规范
 

@@ -238,7 +238,7 @@ def trim_tail_boilerplate(text):
     return out
 
 
-def check(article, title, digest, source_text=None, tables_dir=None):
+def check(article, title, digest, source_text=None, tables_dir=None, xiumi=False):
     issues = []
 
     def add(level, category, message, detail=""):
@@ -278,19 +278,24 @@ def check(article, title, digest, source_text=None, tables_dir=None):
             add("FAIL", "残留 Markdown", "发现 %s（%d 处）" % (name, len(hits)),
                 "；".join(hits[:3]))
 
-    # 3. 秀米兼容：flex / grid / td-height 细线反模式
-    for prop in ("flex", "grid"):
-        hits = re.findall(r"display\s*:\s*%s\b" % prop, article, re.I)
-        if hits:
-            add("WARN", "秀米兼容", "正文含 display:%s（%d 处），经秀米可能错位；改用 table-cell 组件" %
-                (prop, len(hits)))
+    # 3. 公众号与秀米兼容：默认直粘公众号推荐 flex（仅 --xiumi 模式才告警 flex）；布局 <table> 禁止 table-layout:fixed
+    if xiumi:
+        for prop in ("flex", "grid"):
+            hits = re.findall(r"display\s*:\s*%s\b" % prop, article, re.I)
+            if hits:
+                add("WARN", "秀米兼容", "正文含 display:%s（%d 处），经秀米粘贴可能错位；改用 *_cell 组件" %
+                    (prop, len(hits)))
+    else:
+        grid_hits = re.findall(r"display\s*:\s*grid\b", article, re.I)
+        if grid_hits:
+            add("WARN", "公众号兼容", "正文含 display:grid（%d 处），建议改用 flex 或 inline-block" % len(grid_hits))
     td_line_bugs = re.findall(r"<td\b[^>]*height\s*:\s*1px[^>]*background-color", article, re.I)
     if td_line_bugs:
         add("FAIL", "秀米兼容", "发现 %d 处把 height:1px 与 background-color 直接写在 <td> 上，会被同行文字撑成粗色块" %
             len(td_line_bugs))
     fixed_layout_bugs = re.findall(r"<table\b[^>]*border\s*:\s*none[^>]*table-layout\s*:\s*fixed|<table\b[^>]*table-layout\s*:\s*fixed[^>]*border\s*:\s*none", article, re.I)
     if fixed_layout_bugs:
-        add("FAIL", "公众号兼容", "发现 %d 处布局用 <table> 使用了 table-layout:fixed，粘贴到公众号编辑器后会被强行对半拆成 50%%/50%% 列宽；请改用 table-layout:auto + width:1%%/99%%" %
+        add("FAIL", "公众号兼容", "发现 %d 处布局用 <table> 使用了 table-layout:fixed，粘贴到公众号编辑器后会被强行对半拆成 50%%/50%% 列宽；直粘公众号请改用原生 flex 组件" %
             len(fixed_layout_bugs))
 
     # 4. 花哨符号（正文 + tables/*.html 源文件）
@@ -372,6 +377,7 @@ def main():
     ap.add_argument("html", help="build_page() 生成的 HTML 预览页")
     ap.add_argument("--source", help="原始文案（Markdown / 纯文本），用于正文逐字比对")
     ap.add_argument("--tables-dir", help="tables/ 目录路径（默认自动检测 HTML 同级或父级 tables/）")
+    ap.add_argument("--xiumi", action="store_true", help="启用秀米兼容检查（告警 display:flex）")
     ap.add_argument("--json", action="store_true", help="输出 JSON 报告")
     args = ap.parse_args()
 
@@ -388,7 +394,7 @@ def main():
                 tables_dir = cand
                 break
 
-    issues = check(extract_article(text), title, digest, source_text, tables_dir=tables_dir)
+    issues = check(extract_article(text), title, digest, source_text, tables_dir=tables_dir, xiumi=args.xiumi)
 
     fails = [i for i in issues if i["level"] == "FAIL"]
     warns = [i for i in issues if i["level"] == "WARN"]

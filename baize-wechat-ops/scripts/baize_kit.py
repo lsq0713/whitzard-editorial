@@ -54,15 +54,32 @@ def p(inner, style=P_STYLE):
     return '<p style="%s">%s</p>' % (style, inner)
 
 
-# ───────────────────────── 章节结构（默认 table-cell，兼容秀米） ─────────────────────────
+# ───────────────────────── 章节结构（默认 WeChat 原生 flex；*_cell 供秀米二次编辑） ─────────────────────────
 def _pad_num(num):
     if isinstance(num, int) or (isinstance(num, str) and num.isdigit() and len(num) == 1):
         return "0%s" % num
     return str(num)
 
 
+def chip(num, title):
+    """白泽章节头（默认公众号原生 flex，直粘 mp.weixin.qq.com 不拉宽编号块）。num 传 "01"；传 "1" 自动补零。"""
+    num = _pad_num(num)
+    return (
+        '<section style="display: flex; align-items: flex-end; margin: 34px 0px 18px; box-sizing: border-box;">'
+        '<section style="background-color: %s; color: #ffffff; font-size: 19px; font-weight: bold; '
+        'padding: 6px 14px; border-top-left-radius: 21px; border-bottom-right-radius: 21px; '
+        'line-height: 1.4; letter-spacing: 0px; white-space: nowrap; flex: 0 0 auto; box-sizing: border-box;">%s</section>'
+        '<section style="width: 7px; height: 7px; border-radius: 50%%; background-color: #000000; '
+        'margin: 0px 2px 5px -2px; flex: 0 0 auto; font-size: 0px; line-height: 0px; overflow: hidden;">&nbsp;</section>'
+        '<section style="background-color: %s; color: %s; font-size: 19px; font-weight: bold; '
+        'padding: 9px 19px; border-top-left-radius: 21px; border-bottom-right-radius: 21px; '
+        'line-height: 1.4; flex: 1 1 auto; box-sizing: border-box;">%s</section>'
+        '</section>' % (NAVY, num, LBLUE, NAVY, title)
+    )
+
+
 def chip_cell(num, title):
-    """白泽章节头（table-cell，兼容秀米）：深蓝编号块 + 居中黑点 + 浅蓝标题条。"""
+    """白泽章节头（table-cell 备选，仅在经秀米粘贴二次编辑时使用）。"""
     num = _pad_num(num)
     return (
         '<table style="width:100%%;border-collapse:collapse;table-layout:auto;border:none;margin:34px 0px 18px;">'
@@ -84,13 +101,20 @@ def chip_cell(num, title):
     )
 
 
-def chip(num, title):
-    """白泽章节头：默认走 table-cell 秀米兼容版。num 传 "01"；传 "1" 自动补零。"""
-    return chip_cell(num, title)
+def lead_header(text):
+    """无编号小节头（导言 / 结语，默认公众号原生 flex）：深蓝文字 + 1px 浅蓝细线。"""
+    return (
+        '<section style="display: flex; align-items: center; margin: 30px 0px 16px; box-sizing: border-box;">'
+        '<section style="font-size: 19px; font-weight: bold; color: %s; flex: 0 0 auto; '
+        'letter-spacing: 1px; white-space: nowrap;">%s</section>'
+        '<section style="flex: 1 1 auto; height: 1px; line-height: 1px; font-size: 0px; '
+        'background-color: %s; margin: 0px 0px 0px 10px; overflow: hidden;">&nbsp;</section>'
+        '</section>' % (NAVY, text, LINEBLUE)
+    )
 
 
 def lead_header_cell(text):
-    """无编号小节头（table-cell，兼容秀米）：深蓝文字 + 内嵌 1px 浅蓝细线。"""
+    """无编号小节头（table-cell 备选，仅经秀米粘贴二次编辑时使用）。"""
     return (
         '<table style="width:100%%;border-collapse:collapse;table-layout:auto;border:none;margin:30px 0px 16px;">'
         '<tr>'
@@ -101,11 +125,6 @@ def lead_header_cell(text):
         'background-color:%s;overflow:hidden;">&nbsp;</section></td>'
         '</tr></table>' % (NAVY, text, LINEBLUE)
     )
-
-
-def lead_header(text):
-    """无编号小节头（导言 / 写在最后）：默认走 table-cell 秀米兼容版。"""
-    return lead_header_cell(text)
 
 
 def subhead(text):
@@ -126,11 +145,23 @@ def label_callout(label, text, color=BLUE):
     return callout('<strong style="font-weight: bold; color: %s;">%s</strong>%s' % (color, label, text), color)
 
 
+def num_item(n, label, text):
+    """深蓝方块编号列表项（默认公众号原生 flex，直粘 mp.weixin.qq.com 稳定不拆列）。"""
+    return (
+        '<section style="display: flex; align-items: flex-start; margin: 14px 0px; box-sizing: border-box;">'
+        '<section style="width: 26px; height: 26px; line-height: 26px; text-align: center; '
+        'background-color: %s; color: #ffffff; font-size: 14px; font-weight: bold; '
+        'border-radius: 6px; letter-spacing: 0px; text-indent: 0px; flex: 0 0 auto; '
+        'margin: 3px 10px 0px 0px; box-sizing: border-box;">%s</section>'
+        '<section style="flex: 1 1 auto; font-size: 16px; line-height: 1.8; color: %s; '
+        'text-align: justify; letter-spacing: 0.5px; word-break: break-word; box-sizing: border-box;">'
+        '<strong style="font-weight: bold; color: %s;">%s</strong>%s</section></section>'
+        % (NAVY, n, BODY, NAVY, label, text)
+    )
+
+
 def num_item_cell(n, label, text):
-    """深蓝方块编号列表项（table-cell，兼容公众号与秀米）：
-    必须使用 table-layout:auto + 编号列 width:1%/nowrap + 正文列 width:99%，
-    避免公众号编辑器过滤 td 像素宽后，table-layout:fixed 把两列强行对半拆成 50%/50%。
-    """
+    """深蓝方块编号列表项（table-cell 备选，仅经秀米粘贴二次编辑时使用）。"""
     return (
         '<table style="width:100%%;border-collapse:collapse;table-layout:auto;border:none;margin:14px 0px;">'
         '<tr>'
@@ -144,11 +175,6 @@ def num_item_cell(n, label, text):
         '<strong style="font-weight:bold;color:%s;">%s</strong>%s</td>'
         '</tr></table>' % (NAVY, n, BODY, NAVY, label, text)
     )
-
-
-def num_item(n, label, text):
-    """深蓝方块编号列表项：1/2/3/4，默认走 table-cell 秀米兼容版。"""
-    return num_item_cell(n, label, text)
 
 
 # ───────────────────────── 图片 ─────────────────────────
@@ -167,6 +193,37 @@ def figure(path, caption):
         'border-radius: 4px;" /></section>'
         '<p style="margin: 8px 0px 24px; padding: 0px; text-align: center; font-size: 12px; '
         'line-height: 1.7; color: %s;">%s</p>' % (img_b64(path), CAP, caption)
+    )
+
+
+def swipe_gallery(paths, caption, card_pct=78):
+    """公众号与秀米均支持的左右滑动组图（overflow-x:auto + 百分比宽轨道 + inline-block 卡片）。
+
+    paths: 本地图片路径列表（建议每张宽 ≤ 1080px，同组图片高宽比一致）。
+    card_pct: 单张卡片占屏宽百分比，默认 78（右侧露出下一张卡片边缘提示可滑动）。
+    """
+    n = len(paths)
+    track_pct = card_pct * n
+    item_pct = 100.0 / n
+    cards = []
+    for i, path in enumerate(paths):
+        pr = "10px" if i < n - 1 else "0px"
+        cards.append(
+            '<section style="display:inline-block;vertical-align:top;width:%.4f%%;'
+            'padding-right:%s;box-sizing:border-box;">'
+            '<section style="max-width:100%%;display:block;line-height:0;border-radius:8px;'
+            'overflow:hidden;box-sizing:border-box;">'
+            '<img src="%s" style="width:100%%;max-width:100%%;display:block;" />'
+            '</section></section>' % (item_pct, pr, img_b64(path))
+        )
+    return (
+        '<section style="display:inline-block;width:100%%;vertical-align:top;overflow-x:auto;'
+        '-webkit-overflow-scrolling:touch;margin:20px 0px 8px;padding:2px 0px 8px;box-sizing:border-box;">'
+        '<section style="width:%d%%;max-width:%d%% !important;overflow-x:hidden;font-size:0px;'
+        'line-height:0;box-sizing:border-box;">%s</section></section>'
+        '<p style="margin:6px 0px 24px;padding:0px;text-align:center;font-size:12px;'
+        'line-height:1.7;color:%s;">← 左右滑动查看完整轨迹（%s，共 %d 张） →</p>'
+        % (track_pct, track_pct, "".join(cards), CAP, caption, n)
     )
 
 
@@ -244,8 +301,21 @@ def link_panel(items):
     return "".join(out)
 
 
+def divider(glyph="◆", color=TAN):
+    """居中分隔线（默认公众号原生 flex）：细线 + 字符 + 细线。"""
+    return (
+        '<section style="display: flex; align-items: center; margin: 30px 0px 12px; box-sizing: border-box;">'
+        '<section style="flex: 1 1 auto; height: 1px; line-height: 1px; font-size: 0px; '
+        'background-color: %s; overflow: hidden;">&nbsp;</section>'
+        '<section style="flex: 0 0 auto; padding: 0px 10px; font-size: 13px; color: %s; white-space: nowrap;">%s</section>'
+        '<section style="flex: 1 1 auto; height: 1px; line-height: 1px; font-size: 0px; '
+        'background-color: %s; overflow: hidden;">&nbsp;</section></section>'
+        % (color, color, glyph, color)
+    )
+
+
 def divider_cell(glyph="◆", color=TAN):
-    """居中分隔线（table-cell，兼容秀米）：内嵌 1px <section>，避免 td 被文字撑高成粗色块。"""
+    """居中分隔线（table-cell 备选，仅经秀米粘贴二次编辑时使用）。"""
     return (
         '<table style="width:100%%;border-collapse:collapse;table-layout:auto;border:none;margin:30px 0px 12px;">'
         '<tr>'
@@ -261,23 +331,22 @@ def divider_cell(glyph="◆", color=TAN):
     )
 
 
-def divider(glyph="◆", color=TAN):
-    """居中分隔线：细线 + 字符 + 细线，默认走 table-cell 秀米兼容版。"""
-    return divider_cell(glyph, color)
-
-
-def disclaimer_cell(title, body):
-    """免责声明（table-cell，兼容秀米）；与 assets/disclaimer-snippet.html 一致。"""
-    return (divider_cell("◆", TAN) +
+def disclaimer(title, body):
+    """免责声明（默认公众号原生 flex）。"""
+    return (divider("◆", TAN) +
             '<section style="text-align:center;margin:0px 0px 24px;">'
             '<p style="margin:0px 0px 8px;padding:0px;font-size:15px;font-weight:bold;color:rgb(66,66,66);">%s</p>'
             '<p style="margin:0px;padding:0px;font-size:13px;line-height:1.9;color:%s;text-align:justify;">%s</p>'
             '</section>' % (title, GRAY, body))
 
 
-def disclaimer(title, body):
-    """免责声明：米色分隔线 + 居中标题 + 灰色小字，默认走 table-cell 秀米兼容版。"""
-    return disclaimer_cell(title, body)
+def disclaimer_cell(title, body):
+    """免责声明（table-cell 备选，仅经秀米粘贴二次编辑时使用）。"""
+    return (divider_cell("◆", TAN) +
+            '<section style="text-align:center;margin:0px 0px 24px;">'
+            '<p style="margin:0px 0px 8px;padding:0px;font-size:15px;font-weight:bold;color:rgb(66,66,66);">%s</p>'
+            '<p style="margin:0px;padding:0px;font-size:13px;line-height:1.9;color:%s;text-align:justify;">%s</p>'
+            '</section>' % (title, GRAY, body))
 
 
 def team_box(title, paragraphs):
@@ -306,10 +375,10 @@ def signature(fields):
     return '<section style="margin: 18px 0px 6px;">%s</section>' % "".join(ps)
 
 
-def footer_cell(name, slogan, cta_lines):
-    """文末导流（table-cell，兼容秀米）；与 assets/footer-snippet.html 一致。"""
+def footer(name, slogan, cta_lines):
+    """文末导流（默认公众号原生 flex）：黑色分隔线 + 团队名 + 口号 + 关注引导。"""
     return (
-        divider_cell("\\ | | /", "#000000") +
+        divider("\\ | | /", "#000000") +
         '<section style="text-align:center;margin:0px 0px 6px;">'
         '<p style="margin:0px;padding:0px;font-size:14px;font-weight:bold;color:#000000;letter-spacing:1px;">%s</p>'
         '<p style="margin:4px 0px 0px;padding:0px;font-size:13px;color:#000000;letter-spacing:1px;">%s</p></section>'
@@ -320,9 +389,18 @@ def footer_cell(name, slogan, cta_lines):
     )
 
 
-def footer(name, slogan, cta_lines):
-    """文末导流：黑色分隔线 + 团队名 + 口号 + 关注引导，默认走 table-cell 秀米兼容版。"""
-    return footer_cell(name, slogan, cta_lines)
+def footer_cell(name, slogan, cta_lines):
+    """文末导流（table-cell 备选，仅经秀米粘贴二次编辑时使用）。"""
+    return (
+        divider_cell("\\ | | /", "#000000") +
+        '<section style="text-align:center;margin:0px 0px 6px;">'
+        '<p style="margin:0px;padding:0px;font-size:14px;font-weight:bold;color:#000000;letter-spacing:1px;">%s</p>'
+        '<p style="margin:4px 0px 0px;padding:0px;font-size:13px;color:#000000;letter-spacing:1px;">%s</p></section>'
+        % (name, slogan) +
+        "".join('<p style="margin:%s;padding:0px;text-align:center;font-size:12px;color:#000000;">%s</p>'
+                % ("16px 0px 0px" if i == 0 else "0px", t)
+                for i, t in enumerate(cta_lines))
+    )
 
 
 # ───────────────────────── 元数据自动校验 ─────────────────────────
@@ -358,8 +436,8 @@ CTA_LINES = [
 ]
 
 
-def standard_tail(links=None, disclaimer_text=None, team=None, fields=None, cta_lines=None, compat=True):
-    """按白泽公众号固定顺序一键装配文末模块（默认 table-cell 秀米兼容版）。
+def standard_tail(links=None, disclaimer_text=None, team=None, fields=None, cta_lines=None, compat=False):
+    """按白泽公众号固定顺序一键装配文末模块（默认公众号原生 flex；经秀米二次编辑传 compat=True）。
 
     顺序：链接面板 → 免责声明 → 作者介绍/团队框 → 署名栏 → 团队导流。
     - links: [(标题, [url, ...]), ...]，None/空跳过

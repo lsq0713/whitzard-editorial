@@ -56,8 +56,11 @@ ZONE.CI / 10100 / cn-sec / FreeBuf 页面末尾的「免责声明」「版权声
 ### 坑 15：语料被误当成新稿素材
 `corpus/` 用于体例对照与事实核查，**不得直接复制历史段落充当新稿正文**；引用历史数字须重新核对原始来源。
 
-### 坑 16：布局用 `<table>` 写了 `table-layout: fixed`，粘贴进公众号后台变 50%/50% 对半拆列
-微信公众号图文编辑器在粘贴 `<table>` 时会清洗 `<td>` 上的 `min-width`、`max-width` 及像素 `width`。若外层 `<table>` 写了 `table-layout: fixed`（曾出现在 `num_item_cell()` 中），一旦列宽被清洗，浏览器就会忽略内容宽度，把两列强行均分为 **50% / 50%**，导致编号方块独占左半屏、正文被挤在右半屏。**解法**：所有布局用 `<table>` 一律使用 `table-layout: auto`，窄列设 `width: 1%; white-space: nowrap;`，伸缩列设 `width: 99%;`；`check_article.py` 已加入自动拦截规则。
+### 坑 16：直粘微信公众号后台时，布局用 `<table>` 会被微信清洗 `<td>` 宽度导致变形
+微信公众号图文编辑器（`mp.weixin.qq.com`）会把粘贴进去的 `<table>` 按表格控件清洗，剥离 `<td>` 上的 `width`/`min-width`/`max-width` 并附加默认内边距：
+- 若用了 `table-layout: fixed`（旧 `num_item_cell`），两列会被强行均分为 **50% / 50%**；
+- 即使改用 `table-layout: auto`，短标题章节头（如 `02` + `测评结果`）也会因 `width: 1%` 被剥离而把编号块拉宽、黑点两侧空出大缝、浅蓝条无法顶到右边缘。
+**解法**：直粘微信公众号后台时，**默认一律使用原生 `display: flex` 组件**（`chip` / `lead_header` / `num_item` / `divider` / `standard_tail(compat=False)`），与白泽公众号实测原文一致；仅在明确需要粘贴进秀米二次编辑时才调用 `*_cell()` 或 `compat=True`。多图并排展示若怕微信压糊，使用 `swipe_gallery()` 左右滑动组图组件。
 
 ## 三、发布前检查
 

@@ -38,7 +38,7 @@
 | `lead_header(text)` | `19px bold NAVY` + 右侧内嵌 `1px` `LINEBLUE` 细线（标题右 `padding: 10px`），容器 `margin: 30px 0 16px` |
 | `subhead(text)` | `18px bold RED`，行高 `1.6`，`margin: 28px 0 14px` |
 | `callout(inner, color)` / `label_callout` | `border-left: 3px solid <color>`，`padding: 10px 12px`，`margin: 14px 0`；语义：BLUE 默认、ORANGE 风险、NAVY 并列定义 |
-| `num_item(n, label, text)` | 外层列 `width: 36px; box-sizing: border-box; padding-right: 10px`；深蓝圆角方块 `26×26px` 白字 `14px bold` `border-radius: 6px` `letter-spacing: 0px` + 右侧文字，`margin: 14px 0` |
+| `num_item(n, label, text)` | `table-layout: auto`；编号列 `width: 1%; white-space: nowrap; padding-right: 10px`、正文列 `width: 99%`；深蓝圆角方块 `26×26px` 白字 `14px bold` `border-radius: 6px` `letter-spacing: 0px` + 右侧文字，`margin: 14px 0` |
 | `figure(path, caption)` / `table_img` | 图 `width:100%` 居中；插图 `border-radius: 4px`，表格图无圆角；图注 `12px CAP` 居中行高 `1.7`，`margin: 8px 0 24px` |
 | `link_panel(items)` | `PANEL` 底 `padding: 18px 20px` `margin: 22px 0`；标题 `15px bold NAVY`；URL `12px break-all` 单独成行 |
 | `divider(glyph, color)` | 细线 + 字符（`13px`）+ 细线；免责声明 `◆` + `TAN`，导流 `\ | \| /` + 纯黑 |
@@ -55,7 +55,7 @@
 |---|---|---|
 | `chip()` | `chip_cell()` | 编号列 `table-layout:auto` + `width:1%;white-space:nowrap`；黑点居中 `<td>` + `&nbsp;`（无负边距） |
 | `lead_header()` | `lead_header_cell()` | 标题列 `width:1%;white-space:nowrap`；细线用 `<td>` 内嵌 `1px` `<section>&nbsp;</section>` |
-| `num_item()` | `num_item_cell()` | 编号列 `width:36px;box-sizing:border-box;padding-right:10px`；数字块重置 `letter-spacing:0px;text-indent:0px` |
+| `num_item()` | `num_item_cell()` | 必须用 `table-layout:auto` + 编号列 `width:1%;white-space:nowrap;padding-right:10px` + 正文列 `width:99%`（禁用 `table-layout:fixed`，防公众号编辑器 50%/50% 对半拆列）；数字块重置 `letter-spacing:0px;text-indent:0px` |
 | `divider()` | `divider_cell()` | 左右各 `46%` 细线用内嵌 `1px` `<section>&nbsp;</section>`，避免 `<td>` 被文字撑成粗色块 |
 | `footer()` | `footer_cell()` | 与 `assets/footer-snippet.html` 一致 |
 | `disclaimer()` | `disclaimer_cell()` | 与 `assets/disclaimer-snippet.html` 一致 |

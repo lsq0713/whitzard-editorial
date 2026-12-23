@@ -56,6 +56,9 @@ ZONE.CI / 10100 / cn-sec / FreeBuf 页面末尾的「免责声明」「版权声
 ### 坑 15：语料被误当成新稿素材
 `corpus/` 用于体例对照与事实核查，**不得直接复制历史段落充当新稿正文**；引用历史数字须重新核对原始来源。
 
+### 坑 16：布局用 `<table>` 写了 `table-layout: fixed`，粘贴进公众号后台变 50%/50% 对半拆列
+微信公众号图文编辑器在粘贴 `<table>` 时会清洗 `<td>` 上的 `min-width`、`max-width` 及像素 `width`。若外层 `<table>` 写了 `table-layout: fixed`（曾出现在 `num_item_cell()` 中），一旦列宽被清洗，浏览器就会忽略内容宽度，把两列强行均分为 **50% / 50%**，导致编号方块独占左半屏、正文被挤在右半屏。**解法**：所有布局用 `<table>` 一律使用 `table-layout: auto`，窄列设 `width: 1%; white-space: nowrap;`，伸缩列设 `width: 99%;`；`check_article.py` 已加入自动拦截规则。
+
 ## 三、发布前检查
 
 逐项走 `06-publish-qa.md` 的终检 Checklist，并先跑 `scripts/check_article.py` 一键体检。

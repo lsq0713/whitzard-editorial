@@ -72,12 +72,12 @@ def chip_cell(num, title):
         'border-top-left-radius:21px;border-bottom-right-radius:21px;line-height:1.4;text-align:center;'
         'letter-spacing:0px;white-space:nowrap;box-sizing:border-box;">%s</section>'
         '</td>'
-        '<td style="border:none;padding:0px 2px;width:11px;min-width:11px;max-width:11px;vertical-align:bottom;'
+        '<td style="border:none;padding:0px 2px;width:1%%;white-space:nowrap;vertical-align:bottom;'
         'text-align:center;box-sizing:border-box;">'
         '<section style="width:7px;height:7px;border-radius:50%%;background-color:#000000;'
         'margin:0px auto 5px;font-size:0px;line-height:0px;overflow:hidden;">&nbsp;</section>'
         '</td>'
-        '<td style="border:none;padding:0;vertical-align:bottom;">'
+        '<td style="border:none;padding:0;width:99%%;vertical-align:bottom;">'
         '<section style="background-color:%s;color:%s;font-size:19px;font-weight:bold;padding:9px 19px;'
         'border-top-left-radius:21px;border-bottom-right-radius:21px;line-height:1.4;box-sizing:border-box;">%s</section>'
         '</td></tr></table>' % (NAVY, num, LBLUE, NAVY, title)
@@ -96,7 +96,7 @@ def lead_header_cell(text):
         '<tr>'
         '<td style="border:none;padding:0px 10px 0px 0px;width:1%%;white-space:nowrap;vertical-align:middle;'
         'font-size:19px;font-weight:bold;color:%s;letter-spacing:1px;">%s</td>'
-        '<td style="border:none;padding:0;vertical-align:middle;">'
+        '<td style="border:none;padding:0;width:99%%;vertical-align:middle;">'
         '<section style="display:block;height:1px;line-height:1px;font-size:0px;'
         'background-color:%s;overflow:hidden;">&nbsp;</section></td>'
         '</tr></table>' % (NAVY, text, LINEBLUE)
@@ -127,16 +127,19 @@ def label_callout(label, text, color=BLUE):
 
 
 def num_item_cell(n, label, text):
-    """深蓝方块编号列表项（table-cell，兼容秀米）：防 border-box 压缩与 letter-spacing 偏移。"""
+    """深蓝方块编号列表项（table-cell，兼容公众号与秀米）：
+    必须使用 table-layout:auto + 编号列 width:1%/nowrap + 正文列 width:99%，
+    避免公众号编辑器过滤 td 像素宽后，table-layout:fixed 把两列强行对半拆成 50%/50%。
+    """
     return (
-        '<table style="width:100%%;border-collapse:collapse;table-layout:fixed;border:none;margin:14px 0px;">'
+        '<table style="width:100%%;border-collapse:collapse;table-layout:auto;border:none;margin:14px 0px;">'
         '<tr>'
-        '<td style="border:none;padding:3px 10px 0px 0px;width:36px;min-width:36px;max-width:36px;'
+        '<td style="border:none;padding:3px 10px 0px 0px;width:1%%;white-space:nowrap;'
         'vertical-align:top;box-sizing:border-box;">'
         '<section style="width:26px;height:26px;line-height:26px;text-align:center;background-color:%s;'
         'color:#ffffff;font-size:14px;font-weight:bold;border-radius:6px;'
         'letter-spacing:0px;text-indent:0px;padding:0px;margin:0px;box-sizing:border-box;">%s</section></td>'
-        '<td style="border:none;padding:0;vertical-align:top;font-size:16px;line-height:1.8;color:%s;'
+        '<td style="border:none;padding:0;width:99%%;vertical-align:top;font-size:16px;line-height:1.8;color:%s;'
         'text-align:justify;letter-spacing:0.5px;word-break:break-word;">'
         '<strong style="font-weight:bold;color:%s;">%s</strong>%s</td>'
         '</tr></table>' % (NAVY, n, BODY, NAVY, label, text)
@@ -193,7 +196,7 @@ def table_html(head, rows, widths=None, group_rows=(), highlight_rows=(), first_
     widths = widths or ["%d%%" % (100 // n)] * n
     ths = "".join(
         '<th style="background-color:%s;color:#fff;font-weight:bold;font-size:11px;'
-        'padding:5px 2px;text-align:%s;border:1px solid %s;line-height:1.25;width:%s;">%s</th>'
+        'padding:5px 2px;text-align:%s;vertical-align:middle;border:1px solid %s;line-height:1.25;width:%s;">%s</th>'
         % (NAVY, "left" if (i == 0 and first_col_left) else "center", NAVY, widths[i], h)
         for i, h in enumerate(head))
 
@@ -212,7 +215,7 @@ def table_html(head, rows, widths=None, group_rows=(), highlight_rows=(), first_
             align = "left" if (i == 0 and first_col_left) else "center"
             size = "10.5px" if i == 0 else "11px"
             pad = "4px 5px" if i == 0 else "4px 2px"
-            tds.append('<td style="%spadding:%s;border-bottom:1px solid %s;text-align:%s;'
+            tds.append('<td style="%spadding:%s;border-bottom:1px solid %s;text-align:%s;vertical-align:middle;'
                        'font-size:%s;color:%s;line-height:1.3;word-break:break-word;">%s</td>'
                        % (bg, pad, HAIR, align, size, col, cell))
         trs.append("<tr>" + "".join(tds) + "</tr>")

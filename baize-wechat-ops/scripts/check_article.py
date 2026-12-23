@@ -288,6 +288,10 @@ def check(article, title, digest, source_text=None, tables_dir=None):
     if td_line_bugs:
         add("FAIL", "秀米兼容", "发现 %d 处把 height:1px 与 background-color 直接写在 <td> 上，会被同行文字撑成粗色块" %
             len(td_line_bugs))
+    fixed_layout_bugs = re.findall(r"<table\b[^>]*border\s*:\s*none[^>]*table-layout\s*:\s*fixed|<table\b[^>]*table-layout\s*:\s*fixed[^>]*border\s*:\s*none", article, re.I)
+    if fixed_layout_bugs:
+        add("FAIL", "公众号兼容", "发现 %d 处布局用 <table> 使用了 table-layout:fixed，粘贴到公众号编辑器后会被强行对半拆成 50%%/50%% 列宽；请改用 table-layout:auto + width:1%%/99%%" %
+            len(fixed_layout_bugs))
 
     # 4. 花哨符号（正文 + tables/*.html 源文件）
     fancy = re.findall(r"[·×／＋○]", body_text)
